@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>111–115 學年度入學 資料處理科 畢業學分表</title>
+  <meta name="description" content="技高資料處理科畢業學分檢核表：勾選各學期已通過科目，即時計算畢業條件 1、2、3 達成狀態與差額科目建議。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="page-shell">
+    <!-- Quick Toolbar (screen only) -->
+    <header class="toolbar no-print" aria-label="快速操作列">
+      <div class="toolbar-status" id="overall-status" role="status" aria-live="polite">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span id="overall-status-text">載入中...</span>
+      </div>
+
+      <div class="toolbar-actions">
+        <span class="toolbar-label">快速勾選：</span>
+        <button type="button" class="btn-chip" data-action="toggle-grade" data-grade="1" title="切換高一全部科目">高一</button>
+        <button type="button" class="btn-chip" data-action="toggle-grade" data-grade="2" title="切換高二全部科目">高二</button>
+        <button type="button" class="btn-chip" data-action="toggle-grade" data-grade="3" title="切換高三全部科目">高三</button>
+        <span class="toolbar-divider" aria-hidden="true"></span>
+        <button type="button" class="btn-chip btn-chip-primary" data-action="select-all">全部通過</button>
+        <button type="button" class="btn-chip btn-chip-danger" data-action="clear-all">全部清除</button>
+        <button type="button" class="btn-chip" data-action="print" title="列印或另存 PDF">列印</button>
+      </div>
+    </header>
+
+    <!-- Highlight Banner (shown when highlighting subjects for a condition) -->
+    <div class="highlight-banner no-print" id="highlight-banner" hidden>
+      <span id="highlight-banner-text"></span>
+      <button type="button" class="btn-chip btn-chip-clear" id="clear-highlight-btn">取消高亮</button>
+    </div>
+
+    <!-- Main Page-2 Style Document Sheet -->
+    <main class="sheet">
+      <div class="sheet-heading">
+        <h1>111、112、113、114、115 學年度入學　資料處理科　畢業學分表</h1>
+        <p class="sheet-hint no-print">
+          點擊科目勾選為「已通過」（滑鼠按住可在同一欄快速拖曳連選）；點擊學期標題可整欄快速切換；點擊右側或下方「<strong>條件 1 / 2 / 3</strong>」可查看尚缺哪些科目。
+        </p>
+      </div>
+
+      <!-- Mobile Summary Pills (shown on smaller screens) -->
+      <div class="mobile-cond-bar no-print" id="mobile-cond-bar" aria-label="畢業條件摘要"></div>
+
+      <!-- Faithful Page 2 Credit Table -->
+      <div class="table-scroll">
+        <table class="credit-table" id="credit-table">
+          <colgroup>
+            <col class="col-group" />
+            <col class="col-sub" />
+            <col class="col-sem" />
+            <col class="col-sem" />
+            <col class="col-sem" />
+            <col class="col-sem" />
+            <col class="col-sem" />
+            <col class="col-sem" />
+            <col class="col-c1" />
+            <col class="col-c2" />
+            <col class="col-c3" />
+          </colgroup>
+          <thead>
+            <tr>
+              <th colspan="2" class="th-category">類別</th>
+              <th class="th-sem" data-sem="y1s1"></th>
+              <th class="th-sem" data-sem="y1s2"></th>
+              <th class="th-sem" data-sem="y2s1"></th>
+              <th class="th-sem" data-sem="y2s2"></th>
+              <th class="th-sem" data-sem="y3s1"></th>
+              <th class="th-sem" data-sem="y3s2"></th>
+              <th colspan="3" class="th-cond-spacer" aria-hidden="true"></th>
+            </tr>
+          </thead>
+          <tbody id="credit-table-body">
+            <!-- Populated by app.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Bottom Graduation Conditions Legend (matching Page 2, also clickable) -->
+      <section class="conditions-legend" aria-label="畢業學分條件說明">
+        <button type="button" class="legend-row" data-cond="c1" id="legend-c1">
+          <span class="legend-title">畢業學分條件 1.</span>
+          <span class="legend-desc">畢業及格學分數至少為 <strong>160 學分</strong></span>
+          <span class="legend-status" id="legend-status-c1"></span>
+        </button>
+        <button type="button" class="legend-row" data-cond="c2" id="legend-c2">
+          <span class="legend-title">畢業學分條件 2.</span>
+          <span class="legend-desc">部定必修科目 <strong>116 學分</strong>均須修習，並至少 <strong>85%</strong> 及格（至少 99 學分）</span>
+          <span class="legend-status" id="legend-status-c2"></span>
+        </button>
+        <button type="button" class="legend-row" data-cond="c3" id="legend-c3">
+          <span class="legend-title">畢業學分條件 3.</span>
+          <span class="legend-desc">專業科目及實習科目至少須修習 <strong>80 學分</strong>以上，其中至少 <strong>60 學分</strong>及格，含實習/實務科目至少 <strong>45 學分</strong>以上及格</span>
+          <span class="legend-status" id="legend-status-c3"></span>
+        </button>
+      </section>
+
+      <!-- Page 1 Reference Summary & Absence Warning -->
+      <section class="summary-section" aria-label="學分統計總表">
+        <details class="summary-details" open>
+          <summary class="summary-toggle">學分統計總表與注意事項</summary>
+          <div class="summary-grid">
+            <table class="summary-table" id="summary-table">
+              <thead>
+                <tr>
+                  <th>類別</th>
+                  <th>應修</th>
+                  <th>實得</th>
+                  <th>通過百分比</th>
+                </tr>
+              </thead>
+              <tbody id="summary-table-body">
+                <!-- Populated by app.js -->
+              </tbody>
+            </table>
+
+            <div class="warning-box" role="note">
+              <div class="warning-title">⚠ 缺課與成績提醒</div>
+              <p>
+                缺課 <strong>1/3</strong> 零分之科目計算至畢業當天，若未完成請假，就算本來成績及格或補考及格，之後也會將原始成績改為 <strong>0 分</strong>而無法取得學分。
+              </p>
+              <p class="warning-sub">
+                註：本表依據 111–115 學年度入學資料處理科畢業學分表（共 192 學分，每學期 32 學分）製作，勾選狀態會自動儲存於瀏覽器。
+              </p>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <footer class="sheet-footer">
+        資料處理科 畢業學分表（互動檢核版）｜點擊任一「條件」即可查看未通過且有助於達標的科目清單
+      </footer>
+    </main>
+  </div>
+
+  <!-- Condition Breakdown Modal -->
+  <div class="modal-backdrop" id="cond-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <span class="modal-eyebrow" id="modal-eyebrow">畢業學分條件</span>
+          <h2 id="modal-title">條件明細</h2>
+        </div>
+        <button type="button" class="modal-close" id="modal-close" aria-label="關閉視窗">&times;</button>
+      </div>
+
+      <div class="modal-body" id="modal-body">
+        <!-- Populated dynamically by app.js -->
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn-chip btn-chip-primary" id="modal-highlight-btn">在課表中高亮這些科目</button>
+        <button type="button" class="btn-chip" id="modal-close-btn">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

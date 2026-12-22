@@ -1,0 +1,14 @@
+see graduate.pdf
+you will see two pages.
+we need a front end web that looks like page2
+
+
+and each subject in every year has a cheakbox 
+if click -> which means he has passed
+and allow column based fast click 
+and in every 條件 , tap it will show up what subject
+that we havent pass and will make this 條件 more near pass
+writen in chinese
+
+also this is a github front end project
+write code in does folder
